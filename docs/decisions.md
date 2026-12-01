@@ -128,3 +128,29 @@ WeatherNext 3 (historical forecasts from 2024) is the external comparison on 202
   plazo) baja el MAE a 48 h de 33 a 17 kt, con cobertura 0.1–0.9 de ~0.78; los predictores ambientales y el potencial
   de intensificación no mejoran de forma clara; H3–H5 quedan en ~−30 kt a 48 h. Decidir con Tom (7 dic) el modelo
   para 2000–2022.
+## 2026-12-01
+
+- **D28. Campaña AIFS 2000–2025 cerrada con D27.** 26 temporadas × 856 pronósticos = 22 256, todos con 30 variables
+  regionales; 2023–2024 relanzados (job 21235407) y sus salidas D20 movidas a `outputs/block1/_pre_d27/`. Seguimiento
+  de 2023–2024 repetido con los `tempest` de D27 (`slurm/tracking_te.slurm`): 613 y 539 trayectorias (antes 614 y
+  539); los cambios son de una celda de 0.25° o décimas de Pa o de m/s (variabilidad numérica de la GPU).
+- **D29. Emparejamiento 2000–2025** en `outputs/tracking/match_d24_2000_2025/` (versión con 2023–2024 en D20 en
+  `_pre_d27/`): 1079 tormentas de IBTrACS; 8387 pares en t0 de 613 tormentas; error mediano de trayectoria 30, 40, 67
+  y 98 km a 0, 24, 48 y 72 h; sesgo de Vmax −24.5 kt en t0 y −29.2 kt a 48 h (viento del modelo / 0.88). Predictores
+  ambientales con `slurm/env_predictors.slurm` (un año por tarea): 87 187 filas; skt falta en ~9 % de los pares.
+- **D30. Evaluación de la corrección de intensidad.** Entrenamiento 2000–2022 (548 tormentas), validación 2023–2024
+  (45), 2025 cerrado como prueba final. El sesgo por categoría observada es el mismo en los dos periodos (TS −13,
+  H1–H2 −33, H3–H5 −64 kt): la diferencia del total se debía a la mezcla de tormentas, así que entrenar con
+  2000–2022 es válido. Intervalos por remuestreo de tormentas completas.
+- **O19 (actualización).** itchi-core `notebooks/v03/17`. EAM a 48 h (34 tormentas): crudo 33.3, persistencia 29.8,
+  A 22.3, B 16.1, C 15.1, C con ambiente 14.3 kt [12.0–17.0]; las diferencias pareadas entre B, C y C con ambiente
+  incluyen el 0. Sesgo H3–H5 a 48 h con ambiente −22.7 kt [−31.3, −14.3]: se cumple el criterio fijado (> 15 kt)
+  para pasar al nivel 4 (campos centrados en la tormenta de D27, tipo AIFS-TC). El sesgo condicionado a la categoría
+  observada refleja sobre todo falta de discriminación (AIFS satura en ~50 kt); en el nivel 4 se agrega una métrica
+  de discriminación. Cobertura 0.1–0.9: B 0.79, C 0.70, C con ambiente 0.71; con cuantiles conformalizados por plazo,
+  0.83 (ancho a 48 h de 33 a 44 kt) y 0.60 en H3–H5. Decidir con Tom (7 dic) el modelo de referencia y el paso al
+  nivel 4.
+- **O20 (abierta). Detección en t0** (POD por categoría observada, 2000–2024): TD 0.25, TS 0.65, H1–H2 0.88,
+  H3–H5 0.95. Opciones: aceptar y documentar, usar la posición del aviso oficial en t0, o relajar el seguimiento.
+- **O21 (abierta). ERA5 2000–2022** (~3.7 TB en `/work`): los predictores ambientales ya están calculados; decidir
+  con Tom si se borra.
