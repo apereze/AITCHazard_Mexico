@@ -151,6 +151,6 @@ WeatherNext 3 (historical forecasts from 2024) is the external comparison on 202
   0.83 (ancho a 48 h de 33 a 44 kt) y 0.60 en H3–H5. Decidir con Tom (7 dic) el modelo de referencia y el paso al
   nivel 4.
 - **O20 (abierta). Detección en t0** (POD por categoría observada, 2000–2024): TD 0.25, TS 0.65, H1–H2 0.88,
-  H3–H5 0.95. Opciones: aceptar y documentar, usar la posición del aviso oficial en t0, o relajar el seguimiento.
+  H3–H5 0.96. Opciones: aceptar y documentar, usar la posición del aviso oficial en t0, o relajar el seguimiento.
 - **O21 (abierta). ERA5 2000–2022** (~3.7 TB en `/work`): los predictores ambientales ya están calculados; decidir
   con Tom si se borra.
