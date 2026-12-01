@@ -59,7 +59,7 @@ def regional_path(root, init):
 
 
 def open_regional(path, bbox):
-    ds = xr.open_dataset(path).rename({"latitude": "lat", "longitude": "lon"}).sortby("lat")
+    ds = xr.open_dataset(path, decode_timedelta=False).rename({"latitude": "lat", "longitude": "lon"}).sortby("lat")
     if bbox is not None:
         ds = ds.sel(lat=slice(bbox[0], bbox[1]), lon=slice(bbox[2], bbox[3]))
     return ds
