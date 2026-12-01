@@ -1,0 +1,45 @@
+diff --git a/swaither/datasets/downscaling_dataset.py b/swaither/datasets/downscaling_dataset.py
+index 178a2c9..37bfff8 100644
+--- a/swaither/datasets/downscaling_dataset.py
++++ b/swaither/datasets/downscaling_dataset.py
+@@ -29,6 +29,13 @@ def _nan_to_num_inplace(a: np.ndarray, clip_abs: float = 1e6):
+     np.nan_to_num(a, copy=False, nan=0.0, posinf=clip_abs, neginf=-clip_abs)
+     return a
+ 
++def _nonneg_precip_inplace(a: np.ndarray, names: List[str]):
++    """Clip negatives only in precipitation channels; signed inputs (winds, etc.) keep their sign."""
++    for i, n in enumerate(names):
++        if "precip" in n:
++            np.maximum(a[i], 0.0, out=a[i])
++
++
+ def _per_channel_clip(a: np.ndarray, hi: float = None):
+     """Optional: clip extreme outliers per-tensor. `a` is (C,H,W)."""
+     if hi is not None:
+@@ -403,7 +410,7 @@ class CustomDownscalingDatasetWithLeadFast_Time(DownscalingDataset):
+             x_arr = x_dyn
+ 
+         # physical sanitization
+-        np.maximum(x_arr, 0.0, out=x_arr)
++        _nonneg_precip_inplace(x_arr, self.input_variables)
+         np.maximum(y_arr, 0.0, out=y_arr)
+         _nan_to_num_inplace(x_arr, clip_abs=1e6)
+         _nan_to_num_inplace(y_arr, clip_abs=1e6)
+@@ -841,7 +848,7 @@ class CustomDownscalingDatasetNoLeadFastLite_2(DownscalingDataset):
+             y_arr = y_full.copy()
+ 
+         # ---- physical sanitization ----
+-        np.maximum(x_arr, 0.0, out=x_arr)
++        _nonneg_precip_inplace(x_arr, self.input_variables)
+         np.maximum(y_arr, 0.0, out=y_arr)
+         _nan_to_num_inplace(x_arr, clip_abs=1e6)
+         _nan_to_num_inplace(y_arr, clip_abs=1e6)
+@@ -1345,7 +1352,7 @@ class CustomDownscalingDatasetNoLeadFastLite_3(DownscalingDataset):
+             y_arr = y_full.copy()
+ 
+         # ---- physical sanitization ----
+-        np.maximum(x_arr, 0.0, out=x_arr)
++        _nonneg_precip_inplace(x_arr, self.input_variables)
+         np.maximum(y_arr, 0.0, out=y_arr)
+         _nan_to_num_inplace(x_arr, clip_abs=1e6)
+         _nan_to_num_inplace(y_arr, clip_abs=1e6)
