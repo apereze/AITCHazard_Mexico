@@ -154,3 +154,38 @@ WeatherNext 3 (historical forecasts from 2024) is the external comparison on 202
   H3–H5 0.96. Opciones: aceptar y documentar, usar la posición del aviso oficial en t0, o relajar el seguimiento.
 - **O21 (abierta). ERA5 2000–2022** (~3.7 TB en `/work`): los predictores ambientales ya están calculados; decidir
   con Tom si se borra.
+## 2026-12-02
+
+- **D31 (propuesta). Objetivo y no negatividad en SwAIther-Precip.** Objetivo MSWEP 6 h sin el recorte gamma ni el
+  tope global del artículo (O7). Las tres clases de `swaither/datasets/downscaling_dataset.py` aplican
+  `np.maximum(x, 0)` a todos los canales de entrada, lo que anula u10 y v10 negativos (u10 de −10.2 a 7.7 m/s en el
+  recorte de México); `patches/swaither_nonneg_precip_only.patch` lo limita a los canales con "precip" en el nombre.
+  En AIFS 1.1 la lluvia total y la convectiva no tienen negativos en el dominio (mínimo 0 en 2000–2022), así que en
+  la lluvia el recorte solo protege. Aviso a Tom por correo; a Dan, según lo que diga Tom. Receta del contenedor en
+  `containers/swaither_precip_mx.def`.
+- **D32 (propuesta). Dominio y carga desde disco.** Entrenamiento con el recorte de México (10–33.75 °N,
+  245–284.75 °E; 96 × 160). La clase original carga todo en memoria y copia el objetivo en cada plazo (~9.4 GB por
+  temporada, ~235 GB para 2000–2024; nodos GPU de 514 GB compartidos por dos A100). Clase nueva
+  `scripts/block2/swaither_memmap_dataset.py::MemmapDownscalingDatasetWithLead_Time`: lee con `np.memmap` los `.npy`
+  de `scripts/block2/step1_to_memmap.py` (`slurm/swaither_memmap_step1.slurm`; entradas por plazo y objetivo una sola
+  vez; 6.9 GB por temporada, 161 GiB en `data/swaither_mx/step1_memmap/`). Misma interfaz, mismo orden de muestras y
+  misma partición por años que la clase en memoria. Prueba de equivalencia (`scripts/block2/test_memmap_dataset.py`,
+  2021, 200 muestras): diferencia 0 en los 11 canales y en el objetivo. Lectura en frío de 82 ms por muestra,
+  compensada con 8 lectores (1.02 lotes/s, igual que en memoria). El dominio completo queda como opción con la misma
+  clase.
+- **D33 (propuesta). Predictores.** Los 11 del artículo: lluvia total y convectiva, nubosidad total, u10, v10, y q, t
+  y z en 500 y 850 hPa. Después, como prueba aislada, u y v en 1000/850/500/300 hPa (T850 ya está entre los 11).
+- **D34 (propuesta). 2025 como prueba con MSWEP NRT.** Past V3.16 llega al 30 jun 2025; las horas de 2025 son NRT.
+  Se documenta en la evaluación, coherente con D18.
+- **O9 (actualización).** Altitud fuera de México (ERA5 o GMTED2010) y máscara tierra–mar, pendientes; la clase de
+  disco todavía no admite variables invariantes.
+- **O22 (abierta). Paso 1 de SwAIther, primeras corridas.** Modelo mini, 12 plazos, sin altitud, `lambda_time=0`,
+  lote efectivo 64 (32 × 2 rondas de acumulación por la memoria de la A100 de 40 GB). Sin `srun`, physicsnemo no
+  encuentra `MASTER_ADDR`: se exportan `RANK`, `WORLD_SIZE`, `LOCAL_RANK`, `MASTER_ADDR` y `MASTER_PORT` en el
+  `.slurm`. Partición por años (`train_yearly.py`: validación con las dos últimas temporadas); el artículo usa la
+  partición semanal (`train_weekly.py`), así que las métricas no son comparables con las suyas.
+  Prueba corta (job 21352051; 2021–2022 entrena, 2023–2024 valida; 54 min): validación mínima 134.9 en la época 3,
+  después sube a 157.9 mientras el entrenamiento baja de 160 a 95 (sobreajuste). Corrida 2000–2022 (job 21366725;
+  único cambio, el volumen de datos; estadísticas `stats_step1_2000_2022.json`): validación 125.8 en la primera época;
+  el tope del objetivo es 3.566 contra 3.590 en log(1 + mm), así que las escalas son comparables. Pendiente: métricas
+  en mm/6 h contra AIFS crudo en 2023–2024 con el mejor checkpoint.

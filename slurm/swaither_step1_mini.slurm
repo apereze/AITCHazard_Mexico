@@ -22,6 +22,11 @@ SW=$BASE/aifs/swaither_precip.sif
 O=$BASE/data/swaither_mx/step1_mini
 nvidia-smi --query-gpu=name,memory.total --format=csv
 
+# single-process run: physicsnemo reads these; the SLURM fallback needs srun
+export RANK=0 WORLD_SIZE=1 LOCAL_RANK=0
+export MASTER_ADDR=127.0.0.1 MASTER_PORT=29500
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+
 apptainer run --nv --bind /work --env PYTHONPATH=$PWD $SW python -u scripts/train_yearly.py \
   --config-name=config_training_aifs_single_lt_aware_FiLM_Time_regression_STEP1.yaml \
   hydra.job.name=step1_mx_mini \
@@ -34,7 +39,7 @@ apptainer run --nv --bind /work --env PYTHONPATH=$PWD $SW python -u scripts/trai
   ++model.model_args.n_leads=12 \
   ++training.hp.training_duration=200000 \
   ++training.hp.total_batch_size=64 \
-  ++training.hp.batch_size_per_gpu=64 \
+  ++training.hp.batch_size_per_gpu=32 \
   ++training.hp.lambda_time=0 \
   ++training.io.print_progress_freq=50 \
   ++training.io.validation_freq=20000 \
